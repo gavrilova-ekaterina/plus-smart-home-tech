@@ -21,7 +21,6 @@ public class InventoryServiceImpl implements InventoryService {
     private final InventoryRepository repository;
 
     @Override
-    @Transactional(readOnly = true)
     public List<InventoryDto> getAllInventory() {
         return repository.findAll().stream()
                 .map(this::toDto)
@@ -51,7 +50,6 @@ public class InventoryServiceImpl implements InventoryService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public InventoryDto getByProductId(Long productId) {
         return toDto(findByProductId(productId));
     }
