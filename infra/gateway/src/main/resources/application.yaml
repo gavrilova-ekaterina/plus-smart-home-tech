@@ -1,3 +1,6 @@
+server:
+  port: 8080
+
 spring:
   application:
     name: gateway
@@ -5,17 +8,48 @@ spring:
     import: "optional:configserver:"
   cloud:
     config:
-      # не загружать другие компоненты до получения конфигурации
       fail-fast: true
-      # если config-server недоступен, нужно сделать несколько попыток подключиться
       retry:
-        # используем случайный backoff между попытками
         useRandomPolicy: true
-        # максимальный интервал, в течение которого делаем попытки (6000 миллисекунд = 6 сек)
         max-interval: 6000
       discovery:
         enabled: true
         serviceId: config-server
+    gateway:
+      httpclient:
+        connect-timeout: 2000
+        response-timeout: 5s
+      routes:
+        - id: order_service_route
+          uri: lb://order-service
+          predicates:
+            - Path=/api/orders/**
+
+        - id: product_service_route
+          uri: lb://product-service
+          predicates:
+            - Path=/api/products/**
+          filters:
+            - name: Retry
+              args:
+                retries: 3
+                statuses: NOT_FOUND
+                methods: GET
+                backoff:
+                  firstBackoff: 10ms
+                  maxBackoff: 50ms
+                  factor: 2
+                  basedOnPreviousValue: false
+
+        - id: category_service_route
+          uri: lb://product-service
+          predicates:
+            - Path=/api/categories/**
+
+        - id: inventory_service_route
+          uri: lb://inventory-service
+          predicates:
+            - Path=/api/inventory/**
 
 eureka:
   client:
