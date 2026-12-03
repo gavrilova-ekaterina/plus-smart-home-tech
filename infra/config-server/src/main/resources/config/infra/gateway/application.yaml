@@ -5,19 +5,14 @@ spring:
       routes:
         - id: order_service_route
           uri: lb://order-service
-
           predicates:
-            - Path=/orders/**
-          filters:
-            - PrefixPath=/api
+            - Path=/api/orders/**
 
         - id: product_service_route
           uri: lb://product-service
-
           predicates:
-            - Path=/products/**
+            - Path=/api/products/**
           filters:
-            - PrefixPath=/api
             - name: Retry
               args:
                 retries: 3
@@ -31,18 +26,24 @@ spring:
 
         - id: category_service_route
           uri: lb://product-service
-
           predicates:
-            - Path=/categories/**
-          filters:
-            - PrefixPath=/api
+            - Path=/api/categories/**
 
         - id: inventory_service_route
           uri: lb://inventory-service
-
           predicates:
-            - Path=/inventory/**
-          filters:
-            - PrefixPath=/api
+            - Path=/api/inventory/**
 server:
   port: 8080
+
+app:
+  users:
+    - login: ivan
+      password: ivan
+      roles:
+        - USER
+    - login: anna
+      password: anna
+      roles:
+        - USER
+        - ADMIN
