@@ -1,0 +1,49 @@
+spring:
+  cloud:
+    gateway:
+      discovery.locator.enabled: true
+      routes:
+        - id: order_service_route
+          uri: lb://order-service
+          predicates:
+            - Path=/api/orders/**
+
+        - id: product_service_route
+          uri: lb://product-service
+          predicates:
+            - Path=/api/products/**
+          filters:
+            - name: Retry
+              args:
+                retries: 3
+                statuses: NOT_FOUND
+                methods: GET
+                backoff:
+                  firstBackoff: 10ms
+                  maxBackoff: 50ms
+                  factor: 2
+                  basedOnPreviousValue: false
+
+        - id: category_service_route
+          uri: lb://product-service
+          predicates:
+            - Path=/api/categories/**
+
+        - id: inventory_service_route
+          uri: lb://inventory-service
+          predicates:
+            - Path=/api/inventory/**
+server:
+  port: 8080
+
+app:
+  users:
+    - login: ivan
+      password: ivan
+      roles:
+        - USER
+    - login: anna
+      password: anna
+      roles:
+        - USER
+        - ADMIN

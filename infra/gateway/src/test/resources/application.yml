@@ -1,0 +1,23 @@
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      routes:
+        - id: test_api_routes
+          uri: forward:/test-backend
+          predicates:
+            - Path=/api/**
+
+app:
+  users:
+    - login: ivan
+      password: ivan
+      roles:
+        - USER
+    - login: anna
+      password: anna
+      roles:
+        - USER
+        - ADMIN
