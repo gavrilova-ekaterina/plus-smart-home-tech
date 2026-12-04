@@ -3,6 +3,9 @@ package ru.yandex.practicum.order.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.yandex.practicum.order.client.InventoryClient;
+import ru.yandex.practicum.order.client.dto.ReserveRequest;
+import ru.yandex.practicum.order.client.dto.ReserveResponse;
 import ru.yandex.practicum.order.dto.CreateOrderRequest;
 import ru.yandex.practicum.order.dto.OrderDto;
 import ru.yandex.practicum.order.dto.OrderItemDto;
@@ -20,6 +23,7 @@ import java.util.List;
 public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
+    private final InventoryClient inventoryClient;
 
     @Override
     @Transactional(readOnly = true)
@@ -40,12 +44,17 @@ public class OrderServiceImpl implements OrderService {
 
         List<OrderItem> items = request.items().stream()
                 .map(itemReq -> {
+                    ReserveResponse reservation = inventoryClient.reserve(
+                            new ReserveRequest(itemReq.productId(), itemReq.quantity()));
                     OrderItem item = new OrderItem();
                     item.setProductId(itemReq.productId());
                     item.setProductName(itemReq.productName());
                     item.setQuantity(itemReq.quantity());
                     item.setPrice(itemReq.price());
                     item.setOrder(order);
+                    if (!reservation.success()) {
+                        item.setProductName(itemReq.productName() + " [не зарезервировано]");
+                    }
                     return item;
                 })
                 .toList();
